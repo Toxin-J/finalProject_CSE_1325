@@ -270,7 +270,14 @@ public class MainGUI extends JFrame {
         JTextField yearField = new JTextField();
         JTextField priceField = new JTextField();
         JTextField mileageField = new JTextField();
-        JComboBox<VehicleStatus> statusBox = new JComboBox<>(VehicleStatus.values());
+        JComboBox<VehicleStatus> statusBox = new JComboBox<>();
+        // Make certain only valid status changes are allowed.
+        for (VehicleStatus s : VehicleStatus.values()) {
+                if (existing == null
+                    || CarInfoManager.isAllowedStatusChange(existing.getStatus(), s)) {
+                statusBox.addItem(s);
+            }
+        }
 
         if (existing != null) {
             makeBox.setSelectedItem(existing.getMake());
@@ -355,9 +362,14 @@ public class MainGUI extends JFrame {
                 JOptionPane.DEFAULT_OPTION, JOptionPane.INFORMATION_MESSAGE, null, options, options[1]);
         if (choice == 0) {
             Car updated = showCarForm("Edit Car", car);
-            if (updated != null && cm.updateCar(car, updated)) {
-                refreshFleet();
-                showSuccess("Updated " + updated.getYear() + " " + updated.getMake() + " " + updated.getType() + ".");
+            try {
+                if (updated != null && cm.updateCar(car, updated)) {
+                    refreshFleet();
+                    showSuccess("Updated " + updated.getYear() + " " + updated.getMake()
+                            + " " + updated.getType() + ".");
+                }
+            } catch (IllegalArgumentException ex) {
+                showError(ex.getMessage());
             }
         }
     }
