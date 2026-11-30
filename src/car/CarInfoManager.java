@@ -29,6 +29,14 @@ public class CarInfoManager {
 		if (newCar == null || !cars.contains(oldCar)) {
 			return false;
 		}
+		// Check if the car is currently rented or leased; if so,
+		// it can only be returned to AVAILABLE status, not sold or rented/leased again.
+		if (!isAllowedStatusChange(oldCar.getStatus(), newCar.getStatus())) {
+			throw new IllegalArgumentException("Status can't be changed from " + oldCar.getStatus()
+					+ " to " + newCar.getStatus()
+					+ ". Sold cars stay sold, and cars are only sold, rented"
+					+ " or leased through a transaction.");
+		}
 		oldCar.setMake(newCar.getMake());
 		oldCar.setType(newCar.getType());
 		oldCar.setYear(newCar.getYear());
@@ -38,6 +46,14 @@ public class CarInfoManager {
 		return true;
 	}
 	
+	// Only rented and leased cars can go back to AVAILABLE; all other changes need a transaction
+	public static boolean isAllowedStatusChange(VehicleStatus from, VehicleStatus to) {
+		if (from == to) {
+			return true;
+		}
+		return (from == VehicleStatus.RENTED || from == VehicleStatus.LEASED)
+				&& to == VehicleStatus.AVAILABLE;
+	}
 	// FR-4
 	public String viewCarInfo(Car aCar) {
 		if (aCar == null) {
