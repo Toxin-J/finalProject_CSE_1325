@@ -1,6 +1,9 @@
 package car;
 
 public class Car {
+	public static final int MIN_YEAR = 1900;
+	public static final int MAX_YEAR = 2100;
+	
 	private Make make;
 	private Type type;
 	private int year;
@@ -42,29 +45,54 @@ public class Car {
 	}
 	
 	public void setMake(Make aMake) {
+		if (aMake == null) {
+			throw new IllegalArgumentException("Make is required.");
+		}
 		this.make = aMake;
 	}
 	
 	public void setType(Type aType) {
+		if (aType == null) {
+			throw new IllegalArgumentException("Type is required.");
+		}
 		this.type = aType;
 	}
 	
 	public void setYear(int aYear) {
+		if (aYear < MIN_YEAR || aYear > MAX_YEAR) {
+			throw new IllegalArgumentException("Year must be between " + MIN_YEAR + " and " + MAX_YEAR + ".");
+		}
 		this.year = aYear;
 	}
 	
 	public void setPrice(double aPrice) {
+		if (aPrice < 0 || Double.isNaN(aPrice) || Double.isInfinite(aPrice)) {
+			throw new IllegalArgumentException("Price can't be negative.");
+		}
 		this.price = aPrice;
 	}
 	
 	public void setMileage(int aMileage) {
+		if (aMileage < 0) {
+			throw new IllegalArgumentException("Mileage can't be negative.");
+		}
 		this.mileage = aMileage;
 	}
 	
 	public void setStatus(VehicleStatus aStatus) {
+		if (aStatus == null) {
+			throw new IllegalArgumentException("Status is required.");
+		}
 		this.status = aStatus;
 	} 
 	
+	// details used by FR-4
+	public String getDetails() {
+		return String.format("Make: %s%nType: %s%nYear: %d%nPrice: $%,.2f%nMileage: %,d%nStatus: %s",
+				make, type, year, price, mileage, status);
+	}
+	
+	@Override
 	public String toString() {
 		return year + " " + make + " " + type + " | $" + price
 		         + " | " + mileage + " mi | " + status;
