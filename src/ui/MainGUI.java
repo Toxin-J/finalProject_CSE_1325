@@ -29,10 +29,12 @@ import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JSlider;
+import javax.swing.JSpinner;
 import javax.swing.JTable;
 import javax.swing.JTextArea;
 import javax.swing.JTextField;
 import javax.swing.ListSelectionModel;
+import javax.swing.SpinnerNumberModel;
 import javax.swing.SwingUtilities;
 import javax.swing.border.EmptyBorder;
 import javax.swing.border.TitledBorder;
@@ -44,6 +46,7 @@ import car.Make;
 import car.VehicleStatus;
 import customer.Customer;
 import customer.PurchaseType;
+import payments.PaymentInfo;
 
 /**
  * Main window for the dealership app.
@@ -57,6 +60,7 @@ import customer.PurchaseType;
  * Requirements covered: FR-1 add car, FR-2 remove car, FR-3 sell/rent/lease (status only,
  * until PaymentInfo is written), FR-4 view details, FR-5 update car, FR-6 filter,
  * FR-10 add customer, FR-11 remove customer.
+ * All data handling lives in CarInfoManager; this class only gathers input and shows results.
  */
 public class MainGUI extends JFrame {
     private static final int MAX_MILEAGE = 200_000;
@@ -101,13 +105,15 @@ public class MainGUI extends JFrame {
         JButton addButton = new JButton("Add");
         JButton removeButton = new JButton("Remove");
         JButton customerButton = new JButton("Customer");
+        JButton transactionsButton = new JButton("Transactions");
 
         addButton.addActionListener(e -> openAddCarForm());
         removeButton.addActionListener(e -> confirmRemoveCar());
         customerButton.addActionListener(e -> openCustomerWindow());
+        transactionsButton.addActionListener(e -> openTransactionsWindow());
 
-        JPanel panel = new JPanel(new GridLayout(1, 3, 16, 0));
-        for (JButton b : new JButton[] {addButton, removeButton, customerButton}) {
+        JPanel panel = new JPanel(new GridLayout(1, 4, 16, 0));
+        for (JButton b : new JButton[] {addButton, removeButton, customerButton, transactionsButton}) {
             b.setFont(b.getFont().deriveFont(Font.BOLD, 15f));
             b.setPreferredSize(new Dimension(160, 48));
             panel.add(b);
@@ -229,7 +235,7 @@ public class MainGUI extends JFrame {
         for (Integer yr : years.descendingSet()) {
             yearFilter.addItem(yr);
         }
-        yearFilter.setSelectedItem(current != null && years.contains(current) ? current : ANY);
+        yearFilter.setSelectedItem(current instanceof Integer && years.contains(current) ? current : ANY);
     }
 
     private void updateMileageLabel() {
@@ -301,16 +307,17 @@ public class MainGUI extends JFrame {
             int year = Integer.parseInt(yearField.getText().trim());
             double price = Double.parseDouble(priceField.getText().trim());
             int mileage = Integer.parseInt(mileageField.getText().trim());
-            if (year < 1900 || year > 2100 || price < 0 || mileage < 0) {
-                showError("Year must be 1900-2100, and price and mileage can't be negative.");
-                return null;
-            }
             VehicleStatus status = existing == null
                     ? VehicleStatus.AVAILABLE : (VehicleStatus) statusBox.getSelectedItem();
             return new Car((Make) makeBox.getSelectedItem(), (car.Type) typeBox.getSelectedItem(),
                     year, price, mileage, status);
-        } catch (NumberFormatException ex) {
+        } 
+        catch (NumberFormatException ex) {
             showError("Year, price and mileage must be numbers.");
+            return null;
+        } 
+        catch (IllegalArgumentException ex) {
+            showError(ex.getMessage()); // Car validates its own fields
             return null;
         }
     }
@@ -340,11 +347,10 @@ public class MainGUI extends JFrame {
     }
 
     private void showCarDetails(Car car) {
-        if (car == null) {
+    	if (car == null) {
             return;
         }
-        String details = String.format("Make: %s%nType: %s%nYear: %d%nPrice: $%,.2f%nMileage: %,d%nStatus: %s",
-                car.getMake(), car.getType(), car.getYear(), car.getPrice(), car.getMileage(), car.getStatus());
+        String details = cm.viewCarInfo(car);
         Object[] options = {"Edit", "Close"};
         int choice = JOptionPane.showOptionDialog(this, details, "Car Details",
                 JOptionPane.DEFAULT_OPTION, JOptionPane.INFORMATION_MESSAGE, null, options, options[1]);
@@ -360,7 +366,7 @@ public class MainGUI extends JFrame {
     // ---------------- customers (FR-3, FR-10, FR-11) ----------------
 
     private void openCustomerWindow() {
-        JDialog dialog = new JDialog(this, "Customers", true);
+    	JDialog dialog = new JDialog(this, "Customers", true);
         DefaultListModel<Customer> listModel = new DefaultListModel<>();
         for (Customer c : cm.getCustomers()) {
             listModel.addElement(c);
@@ -391,15 +397,19 @@ public class MainGUI extends JFrame {
         addBtn.addActionListener(e -> {
             Customer c = showCustomerForm(dialog);
             if (c != null) {
-                cm.addCustomer(c);
-                listModel.addElement(c);
-                showSuccess("Added customer " + c.getName() + ".");
+                if (cm.addCustomer(c)) {
+                    listModel.addElement(c);
+                    showSuccess("Added customer " + c.getName() + ".");
+                } else {
+                    showError(dialog, "A customer with that phone number already exists.");
+                }
             }
         });
 
         removeBtn.addActionListener(e -> {
             Customer c = list.getSelectedValue();
             if (c == null) {
+                showError(dialog, "Select a customer first.");
                 return;
             }
             if (JOptionPane.showConfirmDialog(dialog, "Remove " + c.getName() + "?", "Remove Customer",
@@ -432,13 +442,13 @@ public class MainGUI extends JFrame {
     }
 
     private Customer showCustomerForm(Component parent) {
-        JTextField name = new JTextField();
+    	JTextField name = new JTextField();
         JTextField phone = new JTextField();
         JTextField email = new JTextField();
         JPanel form = new JPanel(new GridLayout(0, 2, 8, 8));
         form.add(new JLabel("Name"));
         form.add(name);
-        form.add(new JLabel("Phone (digits only)"));
+        form.add(new JLabel("Phone (10 digits)"));
         form.add(phone);
         form.add(new JLabel("Email"));
         form.add(email);
@@ -446,51 +456,174 @@ public class MainGUI extends JFrame {
                 JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE) != JOptionPane.OK_OPTION) {
             return null;
         }
-        if (name.getText().trim().isEmpty()) {
-            showError("Name can't be empty.");
-            return null;
-        }
-        String digits = phone.getText().replaceAll("[^0-9]", "");
-        String phoneNumber = String.valueOf(digits);
-        if (phoneNumber.length() == 10) {
-        	return new Customer(name.getText().trim(), phoneNumber, email.getText().trim());
-        }
-        else {
-            showError("That phone number doesn't fit in Customer's int phoneNumber field.");
+        try {
+            return new Customer(name.getText(), phone.getText(), email.getText());
+        } catch (IllegalArgumentException ex) {
+            showError(parent, ex.getMessage()); // Customer validates its own fields
             return null;
         }
     }
 
     /** FR-3: marks the selected car sold/rented/leased for the selected customer. */
     private void recordTransaction(Component parent, Customer customer) {
-        Car car = getSelectedCar();
+    	Car car = getSelectedCar();
         if (customer == null || car == null) {
-            JOptionPane.showMessageDialog(parent,
-                    "Pick a customer here and a car in the main list first.", "Error",
-                    JOptionPane.ERROR_MESSAGE);
+            showError(parent, "Pick a customer here and a car in the main list first.");
             return;
         }
-        Object how = JOptionPane.showInputDialog(parent, "Sale, rental or lease?", "Record Transaction",
-                JOptionPane.QUESTION_MESSAGE, null, PurchaseType.values(), PurchaseType.SALE);
-        if (how == null) {
+        JComboBox<PurchaseType> typeBox = new JComboBox<>(PurchaseType.values());
+        JTextField amountField = new JTextField(String.valueOf(car.getPrice()));
+        JSpinner termSpinner = new JSpinner(new SpinnerNumberModel(12, 1, 120, 1));
+        JSpinner dueSpinner = new JSpinner(new SpinnerNumberModel(1, PaymentInfo.MIN_DUE_DATE,
+                PaymentInfo.MAX_DUE_DATE, 1));
+        JPanel form = new JPanel(new GridLayout(0, 2, 8, 8));
+        form.add(new JLabel("Car"));
+        form.add(new JLabel(car.getYear() + " " + car.getMake() + " " + car.getType()));
+        form.add(new JLabel("Customer"));
+        form.add(new JLabel(customer.getName()));
+        form.add(new JLabel("Sale, rental or lease"));
+        form.add(typeBox);
+        form.add(new JLabel("Total amount ($)"));
+        form.add(amountField);
+        form.add(new JLabel("Term (months)"));
+        form.add(termSpinner);
+        form.add(new JLabel("Due day of month"));
+        form.add(dueSpinner);
+        if (JOptionPane.showConfirmDialog(parent, form, "Record Transaction",
+                JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE) != JOptionPane.OK_OPTION) {
             return;
         }
-        if (!cm.recordTransaction(car, customer, (PurchaseType) how)) {
-            JOptionPane.showMessageDialog(parent, "That car is already " + car.getStatus() + ".",
-                    "Error", JOptionPane.ERROR_MESSAGE);
+        try {
+            PaymentInfo payment = cm.recordTransaction(car, customer, (PurchaseType) typeBox.getSelectedItem(),
+                    Double.parseDouble(amountField.getText().trim()),
+                    (Integer) termSpinner.getValue(), (Integer) dueSpinner.getValue());
+            applyFilters();
+            showSuccess("Recorded: " + payment);
+        } catch (NumberFormatException ex) {
+            showError(parent, "Amount must be a number.");
+        } catch (IllegalArgumentException ex) {
+            showError(parent, ex.getMessage());
+        }
+    }
+    
+    // ---------- transactions and payments (FR-7, FR-8, FR-9)
+    private void openTransactionsWindow() {
+        JDialog dialog = new JDialog(this, "Transactions", true);
+        DefaultListModel<PaymentInfo> listModel = new DefaultListModel<>();
+        for (PaymentInfo p : cm.getTransactions()) {
+            listModel.addElement(p);
+        }
+        JList<PaymentInfo> list = new JList<>(listModel);
+        list.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+
+        JTextArea transcriptArea = new JTextArea(14, 34);
+        transcriptArea.setEditable(false);
+        transcriptArea.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 12));
+        // FR-9: selecting a transaction shows its transcript
+        list.addListSelectionListener(e -> {
+            PaymentInfo p = list.getSelectedValue();
+            transcriptArea.setText(p == null ? "" : cm.generateTranscript(p));
+        });
+
+        JButton editBtn = new JButton("Edit Payment Terms");
+        JButton estimateBtn = new JButton("Estimate Monthly Payment");
+        JButton closeBtn = new JButton("Close");
+        editBtn.addActionListener(e -> {
+            PaymentInfo p = list.getSelectedValue();
+            if (p == null) {
+                showError(dialog, "Select a transaction first.");
+                return;
+            }
+            editPaymentTerms(dialog, p);
+            int selected = list.getSelectedIndex();
+            list.clearSelection();           // forces the transcript to reload
+            list.setSelectedIndex(selected);
+            list.repaint();
+        });
+        estimateBtn.addActionListener(e -> estimateMonthlyPayment(dialog));
+        closeBtn.addActionListener(e -> dialog.dispose());
+
+        JPanel buttons = new JPanel(new FlowLayout());
+        buttons.add(editBtn);
+        buttons.add(estimateBtn);
+        buttons.add(closeBtn);
+
+        JPanel center = new JPanel(new GridLayout(1, 2, 10, 0));
+        center.add(new JScrollPane(list));
+        center.add(new JScrollPane(transcriptArea));
+
+        JPanel root = new JPanel(new BorderLayout(10, 10));
+        root.setBorder(new EmptyBorder(10, 10, 10, 10));
+        root.add(center, BorderLayout.CENTER);
+        root.add(buttons, BorderLayout.SOUTH);
+
+        dialog.setContentPane(root);
+        dialog.setSize(860, 400);
+        dialog.setLocationRelativeTo(this);
+        dialog.setVisible(true);
+    }
+    
+    // FR-7
+    private void editPaymentTerms(Component parent, PaymentInfo payment) {
+        JTextField amountField = new JTextField(String.valueOf(payment.getAmount()));
+        JTextField termField = new JTextField(String.valueOf(payment.getTermMonths()));
+        JTextField dueField = new JTextField(String.valueOf(payment.getDueDate()));
+        JPanel form = new JPanel(new GridLayout(0, 2, 8, 8));
+        form.add(new JLabel("Total amount ($)"));
+        form.add(amountField);
+        form.add(new JLabel("Term (months)"));
+        form.add(termField);
+        form.add(new JLabel("Due day of month (1-" + PaymentInfo.MAX_DUE_DATE + ")"));
+        form.add(dueField);
+        if (JOptionPane.showConfirmDialog(parent, form, "Edit Payment Terms",
+                JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE) != JOptionPane.OK_OPTION) {
             return;
         }
-        applyFilters();
-        showSuccess(car.getYear() + " " + car.getMake() + " " + car.getType() + " -> "
-                + customer.getName() + " (" + how + ").");
+        try {
+            cm.updatePayment(payment, Double.parseDouble(amountField.getText().trim()),
+                    Integer.parseInt(termField.getText().trim()), Integer.parseInt(dueField.getText().trim()));
+            showSuccess("Updated payment terms: " + payment);
+        } catch (NumberFormatException ex) {
+            showError(parent, "Amount, term and due day must be numbers.");
+        } catch (IllegalArgumentException ex) {
+            showError(parent, ex.getMessage());
+        }
+    }
+    
+    // FR-8
+    private void estimateMonthlyPayment(Component parent) {
+        JTextField amountField = new JTextField();
+        JTextField termField = new JTextField();
+        JPanel form = new JPanel(new GridLayout(0, 2, 8, 8));
+        form.add(new JLabel("Amount ($)"));
+        form.add(amountField);
+        form.add(new JLabel("Term (months)"));
+        form.add(termField);
+        if (JOptionPane.showConfirmDialog(parent, form, "Estimate Monthly Payment",
+                JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE) != JOptionPane.OK_OPTION) {
+            return;
+        }
+        try {
+            double monthly = cm.estimateMonthlyPayment(Double.parseDouble(amountField.getText().trim()),
+                    Integer.parseInt(termField.getText().trim()));
+            JOptionPane.showMessageDialog(parent, String.format("Estimated monthly payment: $%,.2f", monthly),
+                    "Estimate", JOptionPane.INFORMATION_MESSAGE);
+        } catch (NumberFormatException ex) {
+            showError(parent, "Amount and term must be numbers.");
+        } catch (IllegalArgumentException ex) {
+            showError(parent, ex.getMessage());
+        }
     }
 
     // ---------------- feedback ----------------
 
     private void showError(String message) {
+        showError(this, message);
+    }
+    private void showError(Component parent, String message) {
         messageBar.setForeground(new Color(180, 30, 30));
         messageBar.setText(message);
-        JOptionPane.showMessageDialog(this, message, "Error", JOptionPane.ERROR_MESSAGE);
+        JOptionPane.showMessageDialog(parent, message, "Error", JOptionPane.ERROR_MESSAGE);
     }
 
     private void showSuccess(String message) {
