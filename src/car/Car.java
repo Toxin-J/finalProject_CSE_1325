@@ -12,12 +12,12 @@ public class Car {
 	private VehicleStatus status;
 	
 	public Car(Make aMake, Type aType, int aYear, double aPrice, int aMileage, VehicleStatus aStatus) {
-		this.make = aMake;
-		this.type = aType;
-		this.year = aYear;
-		this.price = aPrice;
-		this.mileage = aMileage;
-		this.status = aStatus;
+		this.setMake(aMake);
+		this.setType(aType);
+		this.setYear(aYear);
+		this.setPrice(aPrice);
+		this.setMileage(aMileage);
+		this.setStatus(aStatus);
 	}
 	
 	public Make getMake() {
