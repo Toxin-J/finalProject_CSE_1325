@@ -52,14 +52,13 @@ import payments.PaymentInfo;
  * Main window for the dealership app.
  *
  * Layout:
- *   top row    : [Add] [Remove] [Customer]
- *   left panel : filters (type, year, sold/rent, mileage slider)
- *   center     : car table  MAKE | TYPE | YEAR | MILEAGE | SOLD
+ *   top row    : [Add] [Remove] [Customer] [Transactions]
+ *   left panel : filters (type, year, status, mileage slider)
+ *   center     : car table  MAKE | TYPE | YEAR | MILEAGE | STATUS
  *   bottom     : message bar (success / error feedback)
  *
- * Requirements covered: FR-1 add car, FR-2 remove car, FR-3 sell/rent/lease (status only,
- * until PaymentInfo is written), FR-4 view details, FR-5 update car, FR-6 filter,
- * FR-10 add customer, FR-11 remove customer.
+ * Requirements covered: FR-1 add car, FR-2 remove car, FR-3 sell/rent/lease, FR-4 view details, FR-5 update car, FR-6 filter,
+ * FR-7 update payment info, FR-8 estimate monthly payment, FR-9 transaction transcript, FR-10 add customer, FR-11 remove customer.
  * All data handling lives in CarInfoManager; this class only gathers input and shows results.
  */
 public class MainGUI extends JFrame {
