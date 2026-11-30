@@ -41,6 +41,12 @@ public class PaymentInfo {
 	
 	// FR-8 estimate
 	public static double estimateMonthlyAmount(double anAmount, int aTermMonths) {
+		if (Double.isNaN(anAmount)) {
+			throw new IllegalArgumentException("Amount must not be NaN.");
+		}
+		if (!Double.isFinite(anAmount)) {
+			throw new IllegalArgumentException("Amount must be a finite number.");
+		}
 		if (anAmount <= 0) {
 			throw new IllegalArgumentException("Amount must be greater than zero.");
 		}
