@@ -69,14 +69,17 @@ public class PaymentInfo {
 		this.monthlyAmount = calculateMonthlyAmount();
 	}
 	
+	// This is never called
 	public Customer getCustomer() {
 		return customer;
 	}
 
+	// This is never called
 	public Car getCar() {
 		return car;
 	}
 
+	// This is never called
 	public PurchaseType getPaymentType() {
 		return paymentType;
 	}
@@ -89,6 +92,7 @@ public class PaymentInfo {
 		return termMonths;
 	}
 
+	// This is never called
 	public double getMonthlyAmount() {
 		return monthlyAmount;
 	}

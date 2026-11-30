@@ -54,6 +54,7 @@ public class CarInfoManager {
 		return (from == VehicleStatus.RENTED || from == VehicleStatus.LEASED)
 				&& to == VehicleStatus.AVAILABLE;
 	}
+	
 	// FR-4
 	public String viewCarInfo(Car aCar) {
 		if (aCar == null) {
