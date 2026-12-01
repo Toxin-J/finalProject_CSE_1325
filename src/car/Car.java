@@ -66,8 +66,8 @@ public class Car {
 	}
 	
 	public void setPrice(double aPrice) {
-		if (aPrice < 0 || Double.isNaN(aPrice) || Double.isInfinite(aPrice)) {
-			throw new IllegalArgumentException("Price can't be negative.");
+		if (aPrice <= 0 || Double.isNaN(aPrice) || Double.isInfinite(aPrice)) {
+    		throw new IllegalArgumentException("Price must be a positive number.");
 		}
 		this.price = aPrice;
 	}
