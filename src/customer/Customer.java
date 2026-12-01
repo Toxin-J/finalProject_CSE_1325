@@ -1,10 +1,5 @@
 package customer;
 
-import car.Car;
-import payments.PaymentInfo;
-import java.util.ArrayList;
-import java.util.List;
-
 public class Customer {
 	public static final int PHONE_DIGITS = 10;
 	

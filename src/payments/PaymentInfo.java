@@ -11,7 +11,6 @@ public class PaymentInfo {
 	public static final int MAX_TERM = 120;
 
 	private final Customer customer;
-	private final Car car;
 	private final Car carAtTransaction;
 	private double amount;
 	private PurchaseType paymentType;
@@ -25,7 +24,6 @@ public class PaymentInfo {
 		}
 		validateTerms(aAmount, aTermMonths, aDueDate);
 		this.customer = aCustomer;
-		this.car = aCar;
 		this.carAtTransaction = new Car(aCar);
 		this.paymentType = aType;
 		this.amount = aAmount;
