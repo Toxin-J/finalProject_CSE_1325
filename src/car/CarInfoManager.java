@@ -154,7 +154,8 @@ public class CarInfoManager {
 			throw new IllegalArgumentException("No customer given.");
 		}
 		for (Customer c : customers) {
-			if (c.getPhoneNumber().equals(aCustomer.getPhoneNumber())) {
+			if (c.getPhoneNumber().equals(aCustomer.getPhoneNumber())
+					|| c.getEmail().equalsIgnoreCase(aCustomer.getEmail())) {
 				return false;
 			}
 		}

@@ -412,7 +412,8 @@ public class MainGUI extends JFrame {
                     listModel.addElement(c);
                     showSuccess("Added customer " + c.getName() + ".");
                 } else {
-                    showError(dialog, "A customer with that phone number already exists.");
+                    showError(dialog,
+                        "A customer with that phone number or email already exists.");
                 }
             }
         });
