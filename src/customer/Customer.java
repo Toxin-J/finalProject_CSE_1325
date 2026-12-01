@@ -1,10 +1,5 @@
 package customer;
 
-import car.Car;
-import payments.PaymentInfo;
-import java.util.ArrayList;
-import java.util.List;
-
 public class Customer {
 	public static final int PHONE_DIGITS = 10;
 	
@@ -28,7 +23,7 @@ public class Customer {
 			throw new IllegalArgumentException("Phone number must have " + PHONE_DIGITS + " digits.");
 		}
 		String trimmed = email == null ? "" : email.trim();
-		if (!trimmed.matches("[^@\\s]+@[^@\\s]+")) {
+		if (!trimmed.matches("[^@\\s]+@[^@\\s]+\\.[^@\\s]+")) {
 			throw new IllegalArgumentException("Email must look like name@example.com.");
 		}
 		this.phoneNumber = digits;
@@ -43,6 +38,12 @@ public class Customer {
 		return phoneNumber;
 	}
 	
+	// Phone is stored as 10 digits; this shows it as (817) 555-0102
+	public String getFormattedPhoneNumber() {
+		return "(" + phoneNumber.substring(0, 3) + ") " + phoneNumber.substring(3, 6) + "-"
+				+ phoneNumber.substring(6);
+	}
+
 	public String getEmail() {
 		return email;
 	}
@@ -50,7 +51,7 @@ public class Customer {
 	@Override
 	public String toString() {
 		return "Name: " + name
-				+"\nPhone number: " + phoneNumber
+				+ "\nPhone number: " + getFormattedPhoneNumber()
 				+ "\nEmail: " + email;
 	}
 

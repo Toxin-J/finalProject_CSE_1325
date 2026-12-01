@@ -357,10 +357,13 @@ public class MainGUI extends JFrame {
             return;
         }
         String details = cm.viewCarInfo(car);
-        Object[] options = {"Edit", "Close"};
+        // Sold cars are locked, so they only get a Close button
+        boolean editable = car.getStatus() != VehicleStatus.SOLD;
+        Object[] options = editable ? new Object[] {"Edit", "Close"} : new Object[] {"Close"};
         int choice = JOptionPane.showOptionDialog(this, details, "Car Details",
-                JOptionPane.DEFAULT_OPTION, JOptionPane.INFORMATION_MESSAGE, null, options, options[1]);
-        if (choice == 0) {
+                JOptionPane.DEFAULT_OPTION, JOptionPane.INFORMATION_MESSAGE, null, options,
+                options[options.length - 1]);
+        if (editable && choice == 0) {
             Car updated = showCarForm("Edit Car", car);
             try {
                 if (updated != null && cm.updateCar(car, updated)) {
@@ -412,7 +415,8 @@ public class MainGUI extends JFrame {
                     listModel.addElement(c);
                     showSuccess("Added customer " + c.getName() + ".");
                 } else {
-                    showError(dialog, "A customer with that phone number already exists.");
+                    showError(dialog,
+                        "A customer with that phone number or email already exists.");
                 }
             }
         });
@@ -484,7 +488,8 @@ public class MainGUI extends JFrame {
         }
         JComboBox<PurchaseType> typeBox = new JComboBox<>(PurchaseType.values());
         JTextField amountField = new JTextField(String.valueOf(car.getPrice()));
-        JSpinner termSpinner = new JSpinner(new SpinnerNumberModel(12, 1, 120, 1));
+        JSpinner termSpinner = new JSpinner(new SpinnerNumberModel(12, PaymentInfo.MIN_TERM,
+                PaymentInfo.MAX_TERM, 1));
         JSpinner dueSpinner = new JSpinner(new SpinnerNumberModel(1, PaymentInfo.MIN_DUE_DATE,
                 PaymentInfo.MAX_DUE_DATE, 1));
         JPanel form = new JPanel(new GridLayout(0, 2, 8, 8));
@@ -582,7 +587,8 @@ public class MainGUI extends JFrame {
         JPanel form = new JPanel(new GridLayout(0, 2, 8, 8));
         form.add(new JLabel("Total amount ($)"));
         form.add(amountField);
-        form.add(new JLabel("Term (months)"));
+        form.add(new JLabel("Term (months, " + PaymentInfo.MIN_TERM
+            + "-" + PaymentInfo.MAX_TERM + ")"));
         form.add(termField);
         form.add(new JLabel("Due day of month (1-" + PaymentInfo.MAX_DUE_DATE + ")"));
         form.add(dueField);

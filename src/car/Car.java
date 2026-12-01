@@ -1,7 +1,8 @@
 package car;
 
 public class Car {
-	public static final int MIN_YEAR = 1900;
+	// The first modern car was invented in 1886.
+	public static final int MIN_YEAR = 1886;
 	public static final int MAX_YEAR = 2100;
 	
 	private Make make;
@@ -18,6 +19,11 @@ public class Car {
 		this.setPrice(aPrice);
 		this.setMileage(aMileage);
 		this.setStatus(aStatus);
+	}
+
+	// Copy constructor: used to keep a fixed record of the car at the moment of a transaction
+	public Car(Car other) {
+		this(other.make, other.type, other.year, other.price, other.mileage, other.status);
 	}
 	
 	public Make getMake() {
@@ -44,42 +50,42 @@ public class Car {
 		return status;
 	}
 	
-	public void setMake(Make aMake) {
+	void setMake(Make aMake) {
 		if (aMake == null) {
 			throw new IllegalArgumentException("Make is required.");
 		}
 		this.make = aMake;
 	}
 	
-	public void setType(Type aType) {
+	void setType(Type aType) {
 		if (aType == null) {
 			throw new IllegalArgumentException("Type is required.");
 		}
 		this.type = aType;
 	}
 	
-	public void setYear(int aYear) {
+	void setYear(int aYear) {
 		if (aYear < MIN_YEAR || aYear > MAX_YEAR) {
 			throw new IllegalArgumentException("Year must be between " + MIN_YEAR + " and " + MAX_YEAR + ".");
 		}
 		this.year = aYear;
 	}
 	
-	public void setPrice(double aPrice) {
-		if (aPrice < 0 || Double.isNaN(aPrice) || Double.isInfinite(aPrice)) {
-			throw new IllegalArgumentException("Price can't be negative.");
+	void setPrice(double aPrice) {
+		if (aPrice <= 0 || Double.isNaN(aPrice) || Double.isInfinite(aPrice)) {
+    		throw new IllegalArgumentException("Price must be a positive number.");
 		}
 		this.price = aPrice;
 	}
 	
-	public void setMileage(int aMileage) {
+	void setMileage(int aMileage) {
 		if (aMileage < 0) {
 			throw new IllegalArgumentException("Mileage can't be negative.");
 		}
 		this.mileage = aMileage;
 	}
 	
-	public void setStatus(VehicleStatus aStatus) {
+	void setStatus(VehicleStatus aStatus) {
 		if (aStatus == null) {
 			throw new IllegalArgumentException("Status is required.");
 		}
@@ -94,8 +100,8 @@ public class Car {
 	
 	@Override
 	public String toString() {
-		return year + " " + make + " " + type + " | $" + price
-		         + " | " + mileage + " mi | " + status;
+		return String.format("%d %s %s | $%,.2f | %,d mi | %s",
+					year, make, type, price, mileage, status);
 	}
 
 }

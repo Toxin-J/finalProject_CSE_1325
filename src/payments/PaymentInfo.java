@@ -7,10 +7,11 @@ import car.Car;
 public class PaymentInfo {
 	public static final int MIN_DUE_DATE = 1;
 	public static final int MAX_DUE_DATE = 28; // caps at 28 so the day exists in every month
-	
-	
+	public static final int MIN_TERM = 1;
+	public static final int MAX_TERM = 120;
+
 	private final Customer customer;
-	private final Car car;
+	private final Car carAtTransaction;
 	private double amount;
 	private PurchaseType paymentType;
 	private int termMonths;
@@ -23,7 +24,7 @@ public class PaymentInfo {
 		}
 		validateTerms(aAmount, aTermMonths, aDueDate);
 		this.customer = aCustomer;
-		this.car = aCar;
+		this.carAtTransaction = new Car(aCar);
 		this.paymentType = aType;
 		this.amount = aAmount;
 		this.termMonths = aTermMonths;
@@ -50,8 +51,9 @@ public class PaymentInfo {
 		if (anAmount <= 0) {
 			throw new IllegalArgumentException("Amount must be greater than zero.");
 		}
-		if (aTermMonths <= 0) {
-			throw new IllegalArgumentException("Term must be a positive number of months.");
+		if (aTermMonths < MIN_TERM || aTermMonths > MAX_TERM) {
+			throw new IllegalArgumentException(
+					"Term must be between " + MIN_TERM + " and " + MAX_TERM + " months.");
 		}
 		return anAmount / aTermMonths;
 	}
@@ -69,19 +71,16 @@ public class PaymentInfo {
 		this.monthlyAmount = calculateMonthlyAmount();
 	}
 	
-	// This is never called
-	public Customer getCustomer() {
-		return customer;
+	// A copy of the car as it was when the transaction was recorded
+	public Car getCarAtTransaction() {
+		return new Car(carAtTransaction);
 	}
 
-	// This is never called
-	public Car getCar() {
-		return car;
-	}
-
-	// This is never called
-	public PurchaseType getPaymentType() {
-		return paymentType;
+	// Vehicle details are snapshotted before its status changes;
+	// the transcript's Type line records the deal.
+	private String vehicleSummary() {
+		return String.format("%d %s %s | $%,.2f | %,d mi", carAtTransaction.getYear(), carAtTransaction.getMake(),
+				carAtTransaction.getType(), carAtTransaction.getPrice(), carAtTransaction.getMileage());
 	}
 
 	public double getAmount() {
@@ -92,11 +91,6 @@ public class PaymentInfo {
 		return termMonths;
 	}
 
-	// This is never called
-	public double getMonthlyAmount() {
-		return monthlyAmount;
-	}
-
 	public int getDueDate() {
 		return dueDate;
 	}
@@ -105,11 +99,11 @@ public class PaymentInfo {
 	public String getTranscript() {
 		return String.format("TRANSACTION TRANSCRIPT%n" + "----------------------%n" + "Type: %s%n%n" + "Customer%n  Name: %s%n  Phone: %s%n  Email: %s%n%n"
 		+ "Vehicle%n  %s%n%n" + "Payment%n  Total amount: $%,.2f%n  Term: %d month(s)%n  Monthly payment: $%,.2f%n" + "  Due on day %d of each month",
-		paymentType, customer.getName(), customer.getPhoneNumber(), customer.getEmail(), car, amount, termMonths, monthlyAmount, dueDate);
+		paymentType, customer.getName(), customer.getFormattedPhoneNumber(), customer.getEmail(), vehicleSummary(), amount, termMonths, monthlyAmount, dueDate);
 	}
 	
 	@Override
 	public String toString() {
-		return String.format("%s: %s -> %s | $%,.2f/mo x %d", paymentType, car.getYear() + " " + car.getMake() + " " + car.getType(), customer.getName(), monthlyAmount, termMonths);
+		return String.format("%s: %s -> %s | $%,.2f/mo x %d", paymentType, carAtTransaction.getYear() + " " + carAtTransaction.getMake() + " " + carAtTransaction.getType(), customer.getName(), monthlyAmount, termMonths);
 	}
 }
