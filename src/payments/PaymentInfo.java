@@ -73,16 +73,6 @@ public class PaymentInfo {
 		this.monthlyAmount = calculateMonthlyAmount();
 	}
 	
-	// This is never called
-	public Customer getCustomer() {
-		return customer;
-	}
-
-	// This is never called
-	public Car getCar() {
-		return car;
-	}
-
 	// A copy of the car as it was when the transaction was recorded
 	public Car getCarAtTransaction() {
 		return new Car(carAtTransaction);
@@ -95,22 +85,12 @@ public class PaymentInfo {
 				carAtTransaction.getType(), carAtTransaction.getPrice(), carAtTransaction.getMileage());
 	}
 
-	// This is never called
-	public PurchaseType getPaymentType() {
-		return paymentType;
-	}
-
 	public double getAmount() {
 		return amount;
 	}
 
 	public int getTermMonths() {
 		return termMonths;
-	}
-
-	// This is never called
-	public double getMonthlyAmount() {
-		return monthlyAmount;
 	}
 
 	public int getDueDate() {
