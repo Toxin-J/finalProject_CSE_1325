@@ -357,10 +357,13 @@ public class MainGUI extends JFrame {
             return;
         }
         String details = cm.viewCarInfo(car);
-        Object[] options = {"Edit", "Close"};
+        // Sold cars are locked, so they only get a Close button
+        boolean editable = car.getStatus() != VehicleStatus.SOLD;
+        Object[] options = editable ? new Object[] {"Edit", "Close"} : new Object[] {"Close"};
         int choice = JOptionPane.showOptionDialog(this, details, "Car Details",
-                JOptionPane.DEFAULT_OPTION, JOptionPane.INFORMATION_MESSAGE, null, options, options[1]);
-        if (choice == 0) {
+                JOptionPane.DEFAULT_OPTION, JOptionPane.INFORMATION_MESSAGE, null, options,
+                options[options.length - 1]);
+        if (editable && choice == 0) {
             Car updated = showCarForm("Edit Car", car);
             try {
                 if (updated != null && cm.updateCar(car, updated)) {

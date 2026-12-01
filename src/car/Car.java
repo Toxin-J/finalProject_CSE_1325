@@ -20,6 +20,11 @@ public class Car {
 		this.setMileage(aMileage);
 		this.setStatus(aStatus);
 	}
+
+	// Copy constructor: used to keep a fixed record of the car at the moment of a transaction
+	public Car(Car other) {
+		this(other.make, other.type, other.year, other.price, other.mileage, other.status);
+	}
 	
 	public Make getMake() {
 		return make;

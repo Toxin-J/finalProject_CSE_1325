@@ -24,17 +24,22 @@ public class CarInfoManager {
 		cars.remove(aCar);
 	}
 	
-	// FR-5: new car values are placed into oldCar so transaction using oldCar use the updated car
+	// FR-5: new car values are placed into oldCar. Past transactions are not affected,
+	// because each PaymentInfo keeps its own copy of the car as it was when the deal was made.
 	public boolean updateCar(Car oldCar, Car newCar) {
 		if (newCar == null || !cars.contains(oldCar)) {
 			return false;
+		}
+		// Status can only change from AVAILABLE to SOLD, RENTED, or LEASED through a transaction.
+		if (oldCar.getStatus() == VehicleStatus.SOLD) {
+			throw new IllegalArgumentException("Sold cars can't be edited.");
 		}
 		// Check if the car is currently rented or leased; if so,
 		// it can only be returned to AVAILABLE status, not sold or rented/leased again.
 		if (!isAllowedStatusChange(oldCar.getStatus(), newCar.getStatus())) {
 			throw new IllegalArgumentException("Status can't be changed from " + oldCar.getStatus()
 					+ " to " + newCar.getStatus()
-					+ ". Sold cars stay sold, and cars are only sold, rented"
+					+ ". Cars are only sold, rented"
 					+ " or leased through a transaction.");
 		}
 		oldCar.setMake(newCar.getMake());
