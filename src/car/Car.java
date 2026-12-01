@@ -50,42 +50,42 @@ public class Car {
 		return status;
 	}
 	
-	public void setMake(Make aMake) {
+	void setMake(Make aMake) {
 		if (aMake == null) {
 			throw new IllegalArgumentException("Make is required.");
 		}
 		this.make = aMake;
 	}
 	
-	public void setType(Type aType) {
+	void setType(Type aType) {
 		if (aType == null) {
 			throw new IllegalArgumentException("Type is required.");
 		}
 		this.type = aType;
 	}
 	
-	public void setYear(int aYear) {
+	void setYear(int aYear) {
 		if (aYear < MIN_YEAR || aYear > MAX_YEAR) {
 			throw new IllegalArgumentException("Year must be between " + MIN_YEAR + " and " + MAX_YEAR + ".");
 		}
 		this.year = aYear;
 	}
 	
-	public void setPrice(double aPrice) {
+	void setPrice(double aPrice) {
 		if (aPrice <= 0 || Double.isNaN(aPrice) || Double.isInfinite(aPrice)) {
     		throw new IllegalArgumentException("Price must be a positive number.");
 		}
 		this.price = aPrice;
 	}
 	
-	public void setMileage(int aMileage) {
+	void setMileage(int aMileage) {
 		if (aMileage < 0) {
 			throw new IllegalArgumentException("Mileage can't be negative.");
 		}
 		this.mileage = aMileage;
 	}
 	
-	public void setStatus(VehicleStatus aStatus) {
+	void setStatus(VehicleStatus aStatus) {
 		if (aStatus == null) {
 			throw new IllegalArgumentException("Status is required.");
 		}
