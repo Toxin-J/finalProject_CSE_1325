@@ -7,8 +7,9 @@ import car.Car;
 public class PaymentInfo {
 	public static final int MIN_DUE_DATE = 1;
 	public static final int MAX_DUE_DATE = 28; // caps at 28 so the day exists in every month
-	
-	
+	public static final int MIN_TERM = 1;
+	public static final int MAX_TERM = 120;
+
 	private final Customer customer;
 	private final Car car;
 	private final Car carAtTransaction;
@@ -52,8 +53,9 @@ public class PaymentInfo {
 		if (anAmount <= 0) {
 			throw new IllegalArgumentException("Amount must be greater than zero.");
 		}
-		if (aTermMonths <= 0) {
-			throw new IllegalArgumentException("Term must be a positive number of months.");
+		if (aTermMonths < MIN_TERM || aTermMonths > MAX_TERM) {
+			throw new IllegalArgumentException(
+					"Term must be between " + MIN_TERM + " and " + MAX_TERM + " months.");
 		}
 		return anAmount / aTermMonths;
 	}

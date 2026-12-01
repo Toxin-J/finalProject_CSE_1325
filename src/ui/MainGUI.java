@@ -488,7 +488,8 @@ public class MainGUI extends JFrame {
         }
         JComboBox<PurchaseType> typeBox = new JComboBox<>(PurchaseType.values());
         JTextField amountField = new JTextField(String.valueOf(car.getPrice()));
-        JSpinner termSpinner = new JSpinner(new SpinnerNumberModel(12, 1, 120, 1));
+        JSpinner termSpinner = new JSpinner(new SpinnerNumberModel(12, PaymentInfo.MIN_TERM,
+                PaymentInfo.MAX_TERM, 1));
         JSpinner dueSpinner = new JSpinner(new SpinnerNumberModel(1, PaymentInfo.MIN_DUE_DATE,
                 PaymentInfo.MAX_DUE_DATE, 1));
         JPanel form = new JPanel(new GridLayout(0, 2, 8, 8));
@@ -586,7 +587,8 @@ public class MainGUI extends JFrame {
         JPanel form = new JPanel(new GridLayout(0, 2, 8, 8));
         form.add(new JLabel("Total amount ($)"));
         form.add(amountField);
-        form.add(new JLabel("Term (months)"));
+        form.add(new JLabel("Term (months, " + PaymentInfo.MIN_TERM
+            + "-" + PaymentInfo.MAX_TERM + ")"));
         form.add(termField);
         form.add(new JLabel("Due day of month (1-" + PaymentInfo.MAX_DUE_DATE + ")"));
         form.add(dueField);
