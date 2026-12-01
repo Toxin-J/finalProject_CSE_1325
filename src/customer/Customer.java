@@ -28,7 +28,7 @@ public class Customer {
 			throw new IllegalArgumentException("Phone number must have " + PHONE_DIGITS + " digits.");
 		}
 		String trimmed = email == null ? "" : email.trim();
-		if (!trimmed.matches("[^@\\s]+@[^@\\s]+")) {
+		if (!trimmed.matches("[^@\\s]+@[^@\\s]+\\.[^@\\s]+")) {
 			throw new IllegalArgumentException("Email must look like name@example.com.");
 		}
 		this.phoneNumber = digits;
