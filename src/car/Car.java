@@ -1,7 +1,8 @@
 package car;
 
 public class Car {
-	public static final int MIN_YEAR = 1900;
+	// The first modern car was invented in 1886.
+	public static final int MIN_YEAR = 1886;
 	public static final int MAX_YEAR = 2100;
 	
 	private Make make;
@@ -94,8 +95,8 @@ public class Car {
 	
 	@Override
 	public String toString() {
-		return year + " " + make + " " + type + " | $" + price
-		         + " | " + mileage + " mi | " + status;
+		return String.format("%d %s %s | $%,.2f | %,d mi | %s",
+					year, make, type, price, mileage, status);
 	}
 
 }

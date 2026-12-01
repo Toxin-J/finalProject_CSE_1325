@@ -105,7 +105,7 @@ public class PaymentInfo {
 	public String getTranscript() {
 		return String.format("TRANSACTION TRANSCRIPT%n" + "----------------------%n" + "Type: %s%n%n" + "Customer%n  Name: %s%n  Phone: %s%n  Email: %s%n%n"
 		+ "Vehicle%n  %s%n%n" + "Payment%n  Total amount: $%,.2f%n  Term: %d month(s)%n  Monthly payment: $%,.2f%n" + "  Due on day %d of each month",
-		paymentType, customer.getName(), customer.getPhoneNumber(), customer.getEmail(), car, amount, termMonths, monthlyAmount, dueDate);
+		paymentType, customer.getName(), customer.getFormattedPhoneNumber(), customer.getEmail(), car, amount, termMonths, monthlyAmount, dueDate);
 	}
 	
 	@Override

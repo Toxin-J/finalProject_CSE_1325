@@ -43,6 +43,12 @@ public class Customer {
 		return phoneNumber;
 	}
 	
+	// Phone is stored as 10 digits; this shows it as (817) 555-0102
+	public String getFormattedPhoneNumber() {
+		return "(" + phoneNumber.substring(0, 3) + ") " + phoneNumber.substring(3, 6) + "-"
+				+ phoneNumber.substring(6);
+	}
+
 	public String getEmail() {
 		return email;
 	}
@@ -50,7 +56,7 @@ public class Customer {
 	@Override
 	public String toString() {
 		return "Name: " + name
-				+"\nPhone number: " + phoneNumber
+				+ "\nPhone number: " + getFormattedPhoneNumber()
 				+ "\nEmail: " + email;
 	}
 
