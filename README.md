@@ -7,8 +7,12 @@ Our testing checklist involves:
 - adding vehicles
 - adding customers
 - editing customer details
+    - adding invalid inputs for phone number and emails
+- adding customers with duplicate details
 - leasing, renting and selling vehicles
 - filtering vehicles by mileage
+- renting/leading/selling a car that is already sold
+- adding prices while leasing vehicles
 
 Contributions:
 - Jaiden R: Brainstorming/QA
