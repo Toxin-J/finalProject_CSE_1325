@@ -27,9 +27,10 @@ Testing Results:
 - changing prices works on vehicles
 
 Design Changes:
-1	Dynamic Collections Instead of Fixed Arrays (CarInfoManager)
-    ◦	Originally Proposed: CarInfoManager stored cars: Car[], customers: Customer[], and transactions: PaymentInfo[] as fixed-size arrays, and filterCars(...) returned Car[].
-	◦	Implemented Instead: Replaced fixed arrays with ArrayList<Car>, ArrayList<Customer>, and ArrayList<PaymentInfo>, added defensive-copy getters (getCars(), getCustomers(), getTransactions()), and updated 
+
+1) Dynamic Collections Instead of Fixed Arrays (CarInfoManager)
+- Originally Proposed: CarInfoManager stored cars: Car[], customers: Customer[], and transactions: PaymentInfo[] as fixed-size arrays, and filterCars(...) returned Car[].
+	-Implemented Instead: Replaced fixed arrays with ArrayList<Car>, ArrayList<Customer>, and ArrayList<PaymentInfo>, added defensive-copy getters (getCars(), getCustomers(), getTransactions()), and updated 
         filterCar(...) to return ArrayList<Car>.
 	◦	Why Necessary: Fixed-size arrays cannot grow or shrink dynamically as vehicles, customers, and transactions are added or removed at runtime.
 	◦	Impact: Eliminated manual array resizing, prevented ArrayIndexOutOfBoundsException issues, and gave MainGUI safe read access to current lists.
